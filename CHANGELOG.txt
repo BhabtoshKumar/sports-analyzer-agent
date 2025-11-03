@@ -1,0 +1,129 @@
+# Code Change Log
+
+This file tracks all code changes made during the development of the Sports Summarizer Agent.
+
+## Format
+[Date] [Phase/Feature] - Description
+- Details of changes
+- Files modified/created
+
+---
+
+## 2024-12-19 - Project Initialization
+- Created IMPLEMENTATION_PLAN.md
+- Created CHANGELOG.txt
+- Initial project structure planning
+
+## 2024-12-19 - Phase 1: Project Setup & Infrastructure
+- Created comprehensive .gitignore for Python project
+- Set up complete project directory structure:
+  - backend/app/ with models, schemas, api, services, utils subdirectories
+  - scraper/, rag/, newsletter/ modules
+  - tests/, scripts/, logs/ directories
+- Created backend/requirements.txt with all necessary dependencies:
+  - FastAPI, SQLAlchemy, authentication libraries
+  - Vector DB (ChromaDB), embeddings (sentence-transformers)
+  - LLM integration (OpenAI, Ollama)
+  - Web scraping (DuckDuckGo, feedparser, BeautifulSoup)
+  - Email delivery (SendGrid), task queue (Celery)
+- Created backend/app/config.py: Centralized configuration management using Pydantic Settings
+  - Environment variable loading with defaults
+  - Database, JWT, LLM, email, vector DB configuration
+- Created backend/app/database.py: SQLAlchemy database connection and session management
+  - Engine creation, session factory, Base model class
+  - get_db() dependency function for FastAPI
+- Created backend/app/main.py: FastAPI application entry point
+  - App initialization with metadata
+  - CORS middleware setup
+  - Root and health check endpoints
+- Created backend/.env.example: Template for environment variables
+- Updated README.md with comprehensive project documentation:
+  - Features, architecture, setup instructions
+  - Tech stack details, configuration guide
+  - Development phases overview
+- All files follow coding best practices:
+  - Type hints throughout
+  - Google-style docstrings
+  - Proper naming conventions (snake_case)
+  - SOLID principles (single responsibility, dependency inversion)
+
+## 2024-12-19 - Phase 2: Data Models & Database
+- Created SQLAlchemy database models following single responsibility principle:
+  - User model (backend/app/models/user.py): User authentication and account management
+    - Fields: id, email, password_hash, is_active, created_at
+    - Relationships to preferences and newsletters
+  - UserPreference model (backend/app/models/user_preference.py): User personalization preferences
+    - Fields: sports_domains, teams, leagues (stored as JSON for flexibility)
+    - One-to-one relationship with User
+  - NewsArticle model (backend/app/models/news_article.py): Scraped news articles storage
+    - Fields: title, content, source_url, domain, published_at, created_at
+    - Indexed fields for efficient querying
+  - Newsletter model (backend/app/models/newsletter.py): Generated newsletter storage
+    - Fields: content, period_type, generated_at, sent_at, is_sent
+    - Relationship to User for personalized newsletters
+- Created models __init__.py for centralized model exports
+- Set up Alembic for database migrations:
+  - alembic.ini configuration file
+  - alembic/env.py with proper metadata and settings integration
+  - alembic/script.py.mako template for migration scripts
+- Created database initialization script (backend/scripts/init_db.py):
+  - Creates all database tables using SQLAlchemy Base.metadata
+  - Can be run to initialize database schema
+- All models include:
+  - Type hints for all attributes
+  - Comprehensive docstrings with attribute descriptions
+  - __repr__ methods for debugging
+  - Proper relationships and foreign keys with cascade deletes
+  - Indexes on frequently queried fields
+
+## 2024-12-19 - Phase 3: Authentication & User Management (TDD Approach)
+- Set up comprehensive testing infrastructure:
+  - pytest.ini configuration with markers for test categorization
+  - conftest.py with shared fixtures (test_db, client, sample data)
+  - Test structure: unit/ and integration/ directories
+- Wrote tests FIRST following TDD principles:
+  - Unit tests for models (test_models.py): 
+    - User model: creation, uniqueness, relationships, cascade deletes
+    - UserPreference model: JSON fields, one-to-one relationship
+    - NewsArticle model: required fields, uniqueness, nullable fields
+    - Newsletter model: defaults, cascade deletes
+    - All edge cases covered (empty values, invalid data, missing fields)
+  - Unit tests for authentication service (test_auth_service.py):
+    - Password hashing: correct/incorrect verification, special characters
+    - JWT token generation: token creation, expiration, claims
+    - Token verification: valid/invalid/expired tokens, wrong secrets
+  - Integration tests for auth API (test_auth_api.py):
+    - Signup: success, duplicate email, invalid format, missing fields
+    - Login: success, wrong password, non-existent user, inactive user
+    - Protected endpoints: valid token, no token, invalid token, wrong format
+  - Integration tests for user preferences API (test_user_preferences_api.py):
+    - Get/update preferences, unauthorized access, empty lists, invalid data
+- Implemented authentication service (app/services/auth_service.py):
+  - User CRUD operations (get_by_email, get_by_id, create_user)
+  - Password authentication (authenticate_user)
+  - JWT token generation (create_access_token_for_user)
+  - Token validation and user retrieval (get_current_user_from_token)
+- Created security utilities (app/utils/security.py, app/utils/jwt_utils.py):
+  - Password hashing with bcrypt (verify_password, get_password_hash)
+  - JWT token creation and verification
+  - Proper error handling for invalid/expired tokens
+- Implemented API endpoints (app/api/auth.py, app/api/users.py):
+  - POST /api/auth/signup: User registration
+  - POST /api/auth/login: User authentication
+  - GET /api/auth/me: Get current user (protected)
+  - GET /api/users/preferences: Get user preferences (protected)
+  - PUT /api/users/preferences: Update user preferences (protected)
+- Created Pydantic schemas (app/schemas/user.py, app/schemas/user_preference.py):
+  - Request/response schemas for all endpoints
+  - Proper validation and serialization
+- Created API dependencies (app/api/dependencies.py):
+  - OAuth2PasswordBearer for token extraction
+  - get_current_user dependency for protected routes
+  - get_current_active_user for active user validation
+- Updated main.py to include auth and user routers
+- All code follows best practices:
+  - TDD approach: tests written first, then implementation
+  - Comprehensive edge case coverage
+  - Type hints, docstrings, proper error handling
+  - SOLID principles throughout
+
