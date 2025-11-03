@@ -47,3 +47,32 @@ This file tracks all code changes made during the development of the Sports Summ
   - Proper naming conventions (snake_case)
   - SOLID principles (single responsibility, dependency inversion)
 
+## 2024-12-19 - Phase 2: Data Models & Database
+- Created SQLAlchemy database models following single responsibility principle:
+  - User model (backend/app/models/user.py): User authentication and account management
+    - Fields: id, email, password_hash, is_active, created_at
+    - Relationships to preferences and newsletters
+  - UserPreference model (backend/app/models/user_preference.py): User personalization preferences
+    - Fields: sports_domains, teams, leagues (stored as JSON for flexibility)
+    - One-to-one relationship with User
+  - NewsArticle model (backend/app/models/news_article.py): Scraped news articles storage
+    - Fields: title, content, source_url, domain, published_at, created_at
+    - Indexed fields for efficient querying
+  - Newsletter model (backend/app/models/newsletter.py): Generated newsletter storage
+    - Fields: content, period_type, generated_at, sent_at, is_sent
+    - Relationship to User for personalized newsletters
+- Created models __init__.py for centralized model exports
+- Set up Alembic for database migrations:
+  - alembic.ini configuration file
+  - alembic/env.py with proper metadata and settings integration
+  - alembic/script.py.mako template for migration scripts
+- Created database initialization script (backend/scripts/init_db.py):
+  - Creates all database tables using SQLAlchemy Base.metadata
+  - Can be run to initialize database schema
+- All models include:
+  - Type hints for all attributes
+  - Comprehensive docstrings with attribute descriptions
+  - __repr__ methods for debugging
+  - Proper relationships and foreign keys with cascade deletes
+  - Indexes on frequently queried fields
+
