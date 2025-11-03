@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.api import auth, users
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -43,4 +44,9 @@ async def root():
 async def health_check():
     """Health check endpoint."""
     return {"status": "healthy"}
+
+
+# Include API routers
+app.include_router(auth.router)
+app.include_router(users.router)
 

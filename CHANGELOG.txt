@@ -76,3 +76,54 @@ This file tracks all code changes made during the development of the Sports Summ
   - Proper relationships and foreign keys with cascade deletes
   - Indexes on frequently queried fields
 
+## 2024-12-19 - Phase 3: Authentication & User Management (TDD Approach)
+- Set up comprehensive testing infrastructure:
+  - pytest.ini configuration with markers for test categorization
+  - conftest.py with shared fixtures (test_db, client, sample data)
+  - Test structure: unit/ and integration/ directories
+- Wrote tests FIRST following TDD principles:
+  - Unit tests for models (test_models.py): 
+    - User model: creation, uniqueness, relationships, cascade deletes
+    - UserPreference model: JSON fields, one-to-one relationship
+    - NewsArticle model: required fields, uniqueness, nullable fields
+    - Newsletter model: defaults, cascade deletes
+    - All edge cases covered (empty values, invalid data, missing fields)
+  - Unit tests for authentication service (test_auth_service.py):
+    - Password hashing: correct/incorrect verification, special characters
+    - JWT token generation: token creation, expiration, claims
+    - Token verification: valid/invalid/expired tokens, wrong secrets
+  - Integration tests for auth API (test_auth_api.py):
+    - Signup: success, duplicate email, invalid format, missing fields
+    - Login: success, wrong password, non-existent user, inactive user
+    - Protected endpoints: valid token, no token, invalid token, wrong format
+  - Integration tests for user preferences API (test_user_preferences_api.py):
+    - Get/update preferences, unauthorized access, empty lists, invalid data
+- Implemented authentication service (app/services/auth_service.py):
+  - User CRUD operations (get_by_email, get_by_id, create_user)
+  - Password authentication (authenticate_user)
+  - JWT token generation (create_access_token_for_user)
+  - Token validation and user retrieval (get_current_user_from_token)
+- Created security utilities (app/utils/security.py, app/utils/jwt_utils.py):
+  - Password hashing with bcrypt (verify_password, get_password_hash)
+  - JWT token creation and verification
+  - Proper error handling for invalid/expired tokens
+- Implemented API endpoints (app/api/auth.py, app/api/users.py):
+  - POST /api/auth/signup: User registration
+  - POST /api/auth/login: User authentication
+  - GET /api/auth/me: Get current user (protected)
+  - GET /api/users/preferences: Get user preferences (protected)
+  - PUT /api/users/preferences: Update user preferences (protected)
+- Created Pydantic schemas (app/schemas/user.py, app/schemas/user_preference.py):
+  - Request/response schemas for all endpoints
+  - Proper validation and serialization
+- Created API dependencies (app/api/dependencies.py):
+  - OAuth2PasswordBearer for token extraction
+  - get_current_user dependency for protected routes
+  - get_current_active_user for active user validation
+- Updated main.py to include auth and user routers
+- All code follows best practices:
+  - TDD approach: tests written first, then implementation
+  - Comprehensive edge case coverage
+  - Type hints, docstrings, proper error handling
+  - SOLID principles throughout
+
